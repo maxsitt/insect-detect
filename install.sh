@@ -54,11 +54,13 @@ else
 fi
 
 # Clone insect-detect repository into the home directory
+# Blobless clone (--filter=blob:none): full commit history, but file contents of
+# older versions are only downloaded on demand (skips old model files in history)
 cd "$HOME"
 if [[ ! -d "insect-detect" ]]; then
     echo
     echo "[3/5] Cloning 'insect-detect' repository..."
-    if ! git clone https://github.com/maxsitt/insect-detect; then
+    if ! git clone --filter=blob:none https://github.com/maxsitt/insect-detect; then
         echo "ERROR: Failed to clone repository. Please retry or check your internet connection."
         exit 1
     fi

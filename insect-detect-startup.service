@@ -5,7 +5,7 @@ Wants=NetworkManager.service
 After=network.target NetworkManager.service
 
 [Service]
-Type=oneshot
+Type=exec
 # Template file: pi username and /home/pi paths are automatically replaced with the
 # actual username and home directory when installing via install.sh or update.sh
 User=pi
@@ -14,7 +14,6 @@ WorkingDirectory=/home/pi/insect-detect
 ExecStart=/home/pi/.local/bin/uv run --no-sync startup
 Environment=HOME=/home/pi
 RemainAfterExit=yes
-TimeoutStartSec=600
 TimeoutStopSec=30
 StandardOutput=journal
 StandardError=journal

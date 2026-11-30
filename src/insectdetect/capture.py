@@ -679,7 +679,12 @@ def _run_recording(
         # Signal stop to image processing thread and wait for it to finish
         if processing_thread is not None:
             processing_stop.set()
-            processing_thread.join(timeout=IMAGE_DRAIN_TIMEOUT + 5.0)
+            # Abort image processing on external shutdown (also skip the drain if it is running)
+            drain_deadline = time.monotonic() + IMAGE_DRAIN_TIMEOUT + 5.0
+            while processing_thread.is_alive() and time.monotonic() < drain_deadline:
+                if ctx.pwr.external_shutdown.is_set():
+                    processing_abort.set()
+                processing_thread.join(timeout=0.5)
             if processing_thread.is_alive():
                 logger.warning("Image processing thread did not stop within timeout")
 
